@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Тест HTML Игр</title>
+    <style>
+        body { margin:0; padding:0; background:white; overflow:hidden; }
+        #game { position:relative; width:800px; height:400px; margin:50px auto; border:1px solid #ccc; background:white; }
+        #player { position:absolute; width:30px; height:30px; background:black; left:50px; bottom:50px; }
+        .platform { position:absolute; background:red; height:20px; }
+        .npc { position:absolute; width:25px; height:25px; background:#a30; }
+    </style>
+</head>
+<body>
+<div id="game">
+    <div id="player"></div>
+</div>
+
+<script>
+const player = document.getElementById('player');
+const game = document.getElementById('game');
+let x=50, y=50, vx=0, vy=0, onGround=false;
+let platforms = [];
+let npc = { x:300, y:275, vx:1, el: document.createElement('div') };
+npc.el.className = 'npc';
+game.appendChild(npc.el);
+
+function createPlatform(x,y,w) {
+    const p = document.createElement('div');
+    p.className = 'platform';
+    p.style.left = x+'px'; p.style.top = y+'px'; p.style.width = w+'px';
+    game.appendChild(p);
+    platforms.push({x,y,w});
+}
+
+createPlatform(0,350,200);
+createPlatform(250,300,150);
+createPlatform(450,250,200);
+createPlatform(700,350,100);
+
+const keys = {};
+window.addEventListener('keydown', e => keys[e.key] = true);
+window.addEventListener('keyup', e => keys[e.key] = false);
+
+function update() {
+    if (keys['ArrowLeft']) vx = -2.5;
+    else if (keys['ArrowRight']) vx = 2.5;
+    else vx *= 0.85;
+    if (keys['ArrowUp'] && onGround) { vy = -8; onGround = false; }
+    vy += 0.5;
+    y += vy; x += vx;
+    if (x<0) x=0; if (x>game.offsetWidth-30) x=game.offsetWidth-30;
+    onGround = false;
+    for (let p of platforms) {
+        if (x+30>p.x && x<p.x+p.w && y+30>=p.y && y+30<=p.y+20 && vy>=0) {
+            y = p.y-30; vy=0; onGround=true;
+        }
+    }
+    if (y>game.offsetHeight) { x=50; y=50; vx=0; vy=0; }
+
+    npc.x += npc.vx;
+    if (npc.x > 380 || npc.x < 270) npc.vx *= -1;
+    npc.el.style.left = npc.x + 'px';
+    npc.el.style.top = npc.y + 'px';
+
+    player.style.left = x+'px'; player.style.top = y+'px';
+    requestAnimationFrame(update);
+}
+
+update();
+
+</script>
+</body>
+</html>
